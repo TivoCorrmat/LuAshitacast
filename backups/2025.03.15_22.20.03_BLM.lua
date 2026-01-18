@@ -1,0 +1,130 @@
+local Settings = {
+    CurrentLevel = 0,
+};
+local profile = {};
+local sets = {
+    Idle = {
+        -- Main = { Name='Yew Wand +1', Bag="Wardrobe" },
+        Ammo = 'Fortune Egg',
+        Head = 'Seer\'s Crown +1',
+        Neck = 'Justice Badge',
+        Body = 'Ryl.Sqr. Robe', 'Seer\'s Tunic +1',
+        Hands = 'Seer\'s Mitts +1',
+        Ring1 = 'Astral Ring',
+        Ring2 = 'Astral Ring',
+        Waist = 'Friar\'s Rope',
+        Legs = 'Seer\'s Slacks +1',
+        Feet = 'Custom M Boots',
+    },
+    RecoverMP_Priority = {
+        Body = 'Seer\'s Tunic +1',
+        Legs = 'Baron\'s Slops',
+    },
+};
+profile.Sets = sets;
+
+profile.Packer = {
+};
+
+profile.OnLoad = function()
+    gSettings.AllowAddSet = true;
+
+    AshitaCore:GetChatManager():QueueCommand(1, '/macro book 13');
+    (function() AshitaCore:GetChatManager():QueueCommand(1, '/lockstyleset 9'); end):once(3);
+
+    -- Single target 3
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind NUMPAD1 /ma "Stone II" <t>');
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind NUMPAD2 /ma "Water II" <t>');
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind NUMPAD3 /ma "Aero II" <t>');
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind NUMPAD4 /ma "Fire II" <t>');
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind NUMPAD5 /ma "Blizzard II" <t>');
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind NUMPAD6 /ma "Thunder II" <t>');
+
+    -- Single target 2 (Ctrl)
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind ^NUMPAD1 /ma "Stone" <t>');
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind ^NUMPAD2 /ma "Water" <t>');
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind ^NUMPAD3 /ma "Aero" <t>');
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind ^NUMPAD4 /ma "Fire" <t>');
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind ^NUMPAD5 /ma "Blizzard" <t>');
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind ^NUMPAD6 /ma "Thunder" <t>');
+
+    -- Aga spells (Alt)
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind !NUMPAD1 /ma "Stonega II" <t>');
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind !NUMPAD2 /ma "Waterga II" <t>');
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind !NUMPAD3 /ma "Aeroga" <t>');
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind !NUMPAD4 /ma "Firaga" <t>');
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind !NUMPAD5 /ma "Blizzaga" <t>');
+    AshitaCore:GetChatManager():QueueCommand(1, '/bind !NUMPAD6 /ma "Thundaga" <t>');
+end
+
+profile.OnUnload = function()
+    -- Single target 3
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind NUMPAD1');
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind NUMPAD2');
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind NUMPAD3');
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind NUMPAD4');
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind NUMPAD5');
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind NUMPAD6');
+
+    -- Single target 2 (Ctrl)
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind ^NUMPAD1');
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind ^NUMPAD2');
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind ^NUMPAD3');
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind ^NUMPAD4');
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind ^NUMPAD5');
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind ^NUMPAD6');
+
+    -- Aga spells (Alt)
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind !NUMPAD1');
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind !NUMPAD2');
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind !NUMPAD3');
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind !NUMPAD4');
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind !NUMPAD5');
+    AshitaCore:GetChatManager():QueueCommand(1, '/unbind !NUMPAD6');
+end
+
+profile.HandleCommand = function(args)
+end
+
+profile.HandleDefault = function()
+    local jobString = AshitaCore:GetResourceManager():GetString("jobs.names_abbr", gState.PlayerJob);
+	local SID = AshitaCore:GetMemoryManager():GetPlayer():GetSubJob();
+	local subJobString = AshitaCore:GetResourceManager():GetString("jobs.names_abbr", SID);
+    local player = gData.GetPlayer();
+	
+	local myLevel = AshitaCore:GetMemoryManager():GetPlayer():GetMainJobLevel();
+    if (myLevel ~= Settings.CurrentLevel) then
+        gFunc.EvaluateLevels(profile.Sets, myLevel);
+        Settings.CurrentLevel = myLevel;
+    end
+
+    gFunc.EquipSet(sets.Idle);
+
+    local player = gData.GetPlayer();
+	if (player.Status == 'Resting') then
+        gFunc.EquipSet(sets.RecoverMP);
+    end
+end
+
+profile.HandleAbility = function()
+end
+
+profile.HandleItem = function()
+end
+
+profile.HandlePrecast = function()
+end
+
+profile.HandleMidcast = function()
+end
+
+profile.HandlePreshot = function()
+end
+
+profile.HandleMidshot = function()
+end
+
+profile.HandleWeaponskill = function()
+end
+
+return profile;
